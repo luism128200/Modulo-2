@@ -1,0 +1,349 @@
+import React, { useState } from 'react';
+import { CheckCircle, XCircle, Lightbulb, ChevronRight, RotateCcw, AlertCircle, Award } from 'lucide-react';
+
+const quizData = [
+  {
+    question: "¿Cuál es el término químico correcto para la sustancia que se encuentra en mayor cantidad en una disolución y que actúa como medio para disolver a la otra?",
+    hint: "Piensa en la analogía del chocomilk 🥛: esta sustancia representa la leche (la 'alberca').",
+    options: [
+      { text: "Soluto", isCorrect: false, rationale: "El soluto es la sustancia que se encuentra en menor cantidad y es disuelta. 🧂" },
+      { text: "Solvente", isCorrect: true, rationale: "¡Correcto! ✅ El solvente (o disolvente) es la fase mayoritaria de la mezcla, típicamente el agua." },
+      { text: "Precipitado", isCorrect: false, rationale: "El precipitado es el sólido que se forma en el fondo cuando una solución se sobresatura, no el medio que disuelve. 📉" },
+      { text: "Mezcla heterogénea", isCorrect: false, rationale: "Las disoluciones son mezclas homogéneas, no heterogéneas. ❌" }
+    ]
+  },
+  {
+    question: "Una moneda de bronce está compuesta por una mezcla homogénea de cobre y estaño. Según la clasificación de las disoluciones, ¿qué tipo de solución es?",
+    hint: "Recuerda que no todas las soluciones requieren agua 💧; los metales también pueden mezclarse y formar aleaciones 🪙.",
+    options: [
+      { text: "Solución líquida", isCorrect: false, rationale: "Aunque los metales se funden para mezclarse, la moneda a temperatura ambiente no es líquida. 🌡️" },
+      { text: "Solución gaseosa", isCorrect: false, rationale: "No contiene gases disueltos como el aire. ☁️" },
+      { text: "Solución sólida", isCorrect: true, rationale: "¡Correcto! ✅ Las aleaciones metálicas como el bronce o el acero son el ejemplo perfecto de soluciones en estado sólido." },
+      { text: "Compuesto puro", isCorrect: false, rationale: "El bronce no es un compuesto puro de la tabla periódica, es una mezcla de dos elementos distintos. 🧪" }
+    ]
+  },
+  {
+    question: "Una disolución que, bajo condiciones especiales de temperatura, contiene una cantidad de soluto disuelto mayor a la que normalmente puede disolver a temperatura ambiente, se clasifica como:",
+    hint: "Piensa en el término que describe cuando 'te pasas' del límite permitido ⚠️.",
+    options: [
+      { text: "Insaturada", isCorrect: false, rationale: "Una solución insaturada es aquella que aún tiene capacidad para disolver más soluto. 🟢" },
+      { text: "Saturada", isCorrect: false, rationale: "Una solución saturada tiene el límite exacto, no un 'exceso' de lo normal. 🟡" },
+      { text: "Sobresaturada", isCorrect: true, rationale: "¡Correcto! ✅ Estas soluciones son muy inestables porque tienen más soluto del que el solvente puede mantener bajo condiciones normales." },
+      { text: "Diluida", isCorrect: false, rationale: "Una solución diluida tiene muy poco soluto, todo lo contrario al escenario planteado. 💧" }
+    ]
+  },
+  {
+    question: "¿Cuál de las siguientes acciones aumenta generalmente la solubilidad de un soluto sólido en un solvente líquido, como el azúcar en el agua?",
+    hint: "Recuerda el ejemplo del café ☕: ¿en qué condiciones se disuelve mejor el polvo del Nescafé?",
+    options: [
+      { text: "Disminuir la temperatura", isCorrect: false, rationale: "Enfriar la mezcla hace que el espacio entre moléculas se reduzca, disminuyendo la solubilidad. 🧊" },
+      { text: "Reducir la agitación", isCorrect: false, rationale: "No agitar la mezcla hace que el soluto tarde más en disolverse. 🛑" },
+      { text: "Aumentar el tamaño de la partícula", isCorrect: false, rationale: "Un terrón de azúcar grande se disuelve mucho más lento que el polvo fino. 🪨" },
+      { text: "Aumentar la temperatura", isCorrect: true, rationale: "¡Correcto! ✅ El calor expande las moléculas del solvente, permitiendo atrapar más soluto rápidamente." }
+    ]
+  },
+  {
+    question: "¿Qué indica exactamente que una solución salina esté al 5% m/v?",
+    hint: "Piensa en la 'm' como gramos y la 'v' como mililitros, siempre en base a 100 'rebanadas' totales 🍰.",
+    options: [
+      { text: "Hay 5 g de sal por cada 100 g de agua.", isCorrect: false, rationale: "La relación m/v usa mililitros para la solución total, no gramos de agua aislada. ❌" },
+      { text: "Hay 5 moles de sal por cada 100 mL de solución.", isCorrect: false, rationale: "El porcentaje utiliza gramos (masa física), no Moles (unidades químicas). 🧪" },
+      { text: "Hay 5 g de sal por cada 100 mL de solución.", isCorrect: true, rationale: "¡Correcto! ✅ El porcentaje masa/volumen significa gramos de soluto por cada 100 mL del total de la disolución." },
+      { text: "Hay 5 mL de sal por cada 100 g de solución.", isCorrect: false, rationale: "La 'm' arriba indica masa (gramos) y la 'v' abajo indica volumen (mL), este inciso los tiene al revés. 🔄" }
+    ]
+  },
+  {
+    question: "Se disuelven 20 g de cloruro de sodio en agua hasta obtener 400 mL de solución total. ¿Cuál es el porcentaje masa/volumen (% m/v) de la solución?",
+    hint: "Usa la fórmula: % = (Soluto / Solución Total) × 100.",
+    options: [
+      { text: "2%", isCorrect: false, rationale: "Error. ❌ \nPaso 1: Identifica datos (Soluto = 20g, Total = 400mL). \nPaso 2: Divide (20 / 400 = 0.05). \nPaso 3: Multiplica por 100 = 5%." },
+      { text: "4%", isCorrect: false, rationale: "Error. ❌ \nPaso 1: Identifica datos (Soluto = 20g, Total = 400mL). \nPaso 2: Divide (20 / 400 = 0.05). \nPaso 3: Multiplica por 100 = 5%." },
+      { text: "5%", isCorrect: true, rationale: "¡Correcto! ✅ \nPaso 1: Identificas 20g y 400mL. \nPaso 2: Divides (20 / 400 = 0.05). \nPaso 3: Multiplicas por 100 = 5%." },
+      { text: "20%", isCorrect: false, rationale: "Error. ❌ \nPaso 1: Identifica datos (Soluto = 20g, Total = 400mL). \nPaso 2: Divide (20 / 400 = 0.05). \nPaso 3: Multiplica por 100 = 5%." }
+    ]
+  },
+  {
+    question: "Se prepara una disolución al 8% m/v de glucosa. ¿Cuántos gramos de glucosa hay en 250 mL de esta solución?",
+    hint: "Utiliza la lógica: si sabes cuánto hay en 100 mL, puedes deducir cuánto hay en 200 mL y luego sumarle lo de los 50 mL restantes 🧠.",
+    options: [
+      { text: "12.5 g", isCorrect: false, rationale: "Error. ❌ \nPaso 1: 8% significa 8g en 100mL. \nPaso 2: Al doble (200mL) habrá 16g. \nPaso 3: En los 50mL extra (la mitad) habrá 4g. \nPaso 4: Sumamos 16 + 4 = 20 g." },
+      { text: "16 g", isCorrect: false, rationale: "Error. ❌ \nPaso 1: 8% significa 8g en 100mL. \nPaso 2: Al doble (200mL) habrá 16g. \nPaso 3: En los 50mL extra (la mitad) habrá 4g. \nPaso 4: Sumamos 16 + 4 = 20 g." },
+      { text: "20 g", isCorrect: true, rationale: "¡Correcto! ✅ \nPaso 1: 8% significa 8g en 100mL. \nPaso 2: En 200mL habrá 16g. \nPaso 3: En 50mL extra habrá 4g. \nPaso 4: Sumamos 16 + 4 = 20 g." },
+      { text: "25 g", isCorrect: false, rationale: "Error. ❌ \nPaso 1: 8% significa 8g en 100mL. \nPaso 2: Al doble (200mL) habrá 16g. \nPaso 3: En los 50mL extra (la mitad) habrá 4g. \nPaso 4: Sumamos 16 + 4 = 20 g." }
+    ]
+  },
+  {
+    question: "Si una solución contiene 15 g de sal (NaCl) disueltos en 500 mL de solución, ¿cuál es su concentración expresada en g/L?",
+    hint: "Fíjate bien en la unidad: te piden gramos por CADA Litro entero, y solo te están dando medio litro en el problema 🚰.",
+    options: [
+      { text: "7.5 g/L", isCorrect: false, rationale: "Error. ❌ \nPaso 1: Tienes 15g en 500mL (Medio litro). \nPaso 2: La pregunta pide gramos por UN Litro (El doble). \nPaso 3: 15g × 2 = 30 g/L." },
+      { text: "15 g/L", isCorrect: false, rationale: "Error. ❌ \nPaso 1: Tienes 15g en 500mL (Medio litro). \nPaso 2: La pregunta pide gramos por UN Litro (El doble). \nPaso 3: 15g × 2 = 30 g/L." },
+      { text: "30 g/L", isCorrect: true, rationale: "¡Correcto! ✅ \nPaso 1: Tienes 15g disueltos en MEDIO litro (500mL). \nPaso 2: Si tuvieras un Litro entero, tendrías el doble de sal. \nPaso 3: 15g × 2 = 30 g/L." },
+      { text: "300 g/L", isCorrect: false, rationale: "Error. ❌ \nPaso 1: Tienes 15g en 500mL (Medio litro). \nPaso 2: La pregunta pide gramos por UN Litro (El doble). \nPaso 3: 15g × 2 = 30 g/L." }
+    ]
+  },
+  {
+    question: "En temas de contaminación, la unidad de concentración conocida como 'Partes por millón' (ppm) en disoluciones acuosas es equivalente a la relación:",
+    hint: "Recuerda la 'Regla de Oro' de tu libreta: las 'migajas en un estadio' se miden relacionando una unidad de soluto muy diminuta (mg) con un volumen de 1 Litro.",
+    options: [
+      { text: "1 g de soluto por 1 L de solución", isCorrect: false, rationale: "Gramos por litro (g/L) es una unidad muy grande; PPM exige una medida más pequeña de soluto. ❌" },
+      { text: "1 mg de soluto por 100 mL de solución", isCorrect: false, rationale: "El volumen estándar para definir las ppm en agua es siempre un Litro completo. 💧" },
+      { text: "1 mg de soluto por 1 L de solución", isCorrect: true, rationale: "¡Correcto! ✅ La regla de oro para ppm acuoso es 'miligramo sobre Litro' (mg / L)." },
+      { text: "1 g de soluto por 1000 L de solución", isCorrect: false, rationale: "Aunque matemáticamente es proporcional, la definición y fórmula estándar de EXANI-II usa mg / L. 📏" }
+    ]
+  },
+  {
+    question: "Determina las ppm de 25 mg de iones de calcio disueltos en un contenedor que alberga 5 Litros de solución acuosa.",
+    hint: "Utiliza la fórmula directa: ppm = mg / L.",
+    options: [
+      { text: "5 ppm", isCorrect: true, rationale: "¡Correcto! ✅ \nPaso 1: Fórmula ppm = mg / Litros. \nPaso 2: Sustituir datos = 25 mg / 5 L. \nPaso 3: Resultado = 5 ppm." },
+      { text: "25 ppm", isCorrect: false, rationale: "Error. ❌ \nPaso 1: Fórmula ppm = mg / Litros. \nPaso 2: Sustituir datos = 25 mg / 5 L. \nPaso 3: Resultado = 5 ppm." },
+      { text: "125 ppm", isCorrect: false, rationale: "Error. ❌ \nPaso 1: Fórmula ppm = mg / Litros. \nPaso 2: Sustituir datos = 25 mg / 5 L. \nPaso 3: Resultado = 5 ppm." },
+      { text: "0.2 ppm", isCorrect: false, rationale: "Error. ❌ \nPaso 1: Fórmula ppm = mg / Litros. \nPaso 2: Sustituir datos = 25 mg / 5 L. \nPaso 3: Resultado = 5 ppm." }
+    ]
+  },
+  {
+    question: "La Molaridad (M) es considerada la unidad de concentración química reina. Matemáticamente, ¿cómo se define?",
+    hint: "Recuerda la 'Alerta EXANI': siempre tienes que transformar la unidad de volumen antes de usar la fórmula química 🧪.",
+    options: [
+      { text: "Moles de soluto divididos entre kilogramos de solvente", isCorrect: false, rationale: "Esto define a la Molalidad (m minúscula), no a la Molaridad (M mayúscula). ❌" },
+      { text: "Gramos de soluto divididos entre Litros de solución", isCorrect: false, rationale: "La Molaridad usa los Moles (las 'cajas' de átomos), no los gramos directamente. 📦" },
+      { text: "Moles de soluto divididos entre mililitros de solución", isCorrect: false, rationale: "¡El error mortal del examen! ⚠️ El volumen nunca debe dejarse en mililitros." },
+      { text: "Moles de soluto divididos entre Litros de solución", isCorrect: true, rationale: "¡Correcto! ✅ La fórmula exacta es M = Moles / Litros." }
+    ]
+  },
+  {
+    question: "¿Cuál es la molaridad de una solución que contiene 3 moles de soluto disueltos en un volumen total de 1500 mL de solución?",
+    hint: "¡Paso 1 indispensable! Transforma esos mililitros a Litros diviendo entre 1000 antes de hacer tu división.",
+    options: [
+      { text: "0.5 M", isCorrect: false, rationale: "Error. ❌ \nPaso 1: Convertir a Litros (1500 / 1000 = 1.5 L). \nPaso 2: Fórmula M = Moles / Litros. \nPaso 3: M = 3 / 1.5 = 2.0 M." },
+      { text: "2.0 M", isCorrect: true, rationale: "¡Correcto! ✅ \nPaso 1: Convertimos a Litros (1500 mL = 1.5 L). \nPaso 2: Fórmula M = Moles / Litros. \nPaso 3: M = 3 / 1.5 = 2.0 M." },
+      { text: "4.5 M", isCorrect: false, rationale: "Error. ❌ \nPaso 1: Convertir a Litros (1500 / 1000 = 1.5 L). \nPaso 2: Fórmula M = Moles / Litros. \nPaso 3: M = 3 / 1.5 = 2.0 M." },
+      { text: "0.002 M", isCorrect: false, rationale: "Error. ❌ \nPaso 1: Convertir a Litros (1500 / 1000 = 1.5 L). \nPaso 2: Fórmula M = Moles / Litros. \nPaso 3: M = 3 / 1.5 = 2.0 M." }
+    ]
+  },
+  {
+    question: "Calcula la Molaridad (M) al disolver 20 g de hidróxido de sodio (NaOH) en agua hasta formar 500 mL de solución. (Masa molar del NaOH = 40 g/mol).",
+    hint: "Necesitas los '3 pasos de la Molaridad': 1. Saca moles (g / Masa Molar), 2. Saca Litros, 3. Divide tus resultados (Moles / Litros).",
+    options: [
+      { text: "0.5 M", isCorrect: false, rationale: "Error. ❌ \nPaso 1: Moles = 20g / 40 g/mol = 0.5 mol. \nPaso 2: Litros = 500mL / 1000 = 0.5 L. \nPaso 3: Molaridad = 0.5 mol / 0.5 L = 1.0 M." },
+      { text: "1.0 M", isCorrect: true, rationale: "¡Correcto! ✅ \nPaso 1: Moles = 20g / 40 g/mol = 0.5 mol. \nPaso 2: Litros = 500mL / 1000 = 0.5 L. \nPaso 3: M = 0.5 / 0.5 = 1.0 M." },
+      { text: "2.0 M", isCorrect: false, rationale: "Error. ❌ \nPaso 1: Moles = 20g / 40 g/mol = 0.5 mol. \nPaso 2: Litros = 500mL / 1000 = 0.5 L. \nPaso 3: Molaridad = 0.5 mol / 0.5 L = 1.0 M." },
+      { text: "4.0 M", isCorrect: false, rationale: "Error. ❌ \nPaso 1: Moles = 20g / 40 g/mol = 0.5 mol. \nPaso 2: Litros = 500mL / 1000 = 0.5 L. \nPaso 3: Molaridad = 0.5 mol / 0.5 L = 1.0 M." }
+    ]
+  },
+  {
+    question: "Para diluir una solución usamos la fórmula C₁V₁ = C₂V₂. ¿Cuál es el volumen final (V₂) que se debe alcanzar para que 50 mL de una solución 4 M disminuya su concentración a 1 M?",
+    hint: "Despeja V₂ dejando sola a la incógnita: Multiplica los dos datos iniciales y divide entre la concentración que deseas obtener.",
+    options: [
+      { text: "12.5 mL", isCorrect: false, rationale: "Error. ❌ \nPaso 1: Despejar V₂ = (C₁ × V₁) / C₂. \nPaso 2: Sustituir = (4 M × 50 mL) / 1 M. \nPaso 3: Resultado = 200 mL." },
+      { text: "150 mL", isCorrect: false, rationale: "Error. ❌ \nPaso 1: Despejar V₂ = (C₁ × V₁) / C₂. \nPaso 2: Sustituir = (4 M × 50 mL) / 1 M. \nPaso 3: Resultado = 200 mL." },
+      { text: "200 mL", isCorrect: true, rationale: "¡Correcto! ✅ \nPaso 1: Despejar V₂ = (C₁ × V₁) / C₂. \nPaso 2: Sustituir = (4 M × 50 mL) / 1 M. \nPaso 3: Resultado = 200 mL." },
+      { text: "400 mL", isCorrect: false, rationale: "Error. ❌ \nPaso 1: Despejar V₂ = (C₁ × V₁) / C₂. \nPaso 2: Sustituir = (4 M × 50 mL) / 1 M. \nPaso 3: Resultado = 200 mL." }
+    ]
+  },
+  {
+    question: "Pregunta de razonamiento con trampa EXANI 🧠: ¿Cuántos mL de agua pura se deben AGREGAR a 100 mL de una solución de HCl 3 M para diluirla y obtener una concentración final de 1 M?",
+    hint: "¡Cuidado! Calcula tu volumen final (V₂) y luego réstale el agua que el vaso ya traía adentro desde un inicio.",
+    options: [
+      { text: "100 mL", isCorrect: false, rationale: "Error. ❌ \nPaso 1: V₂ = (3 M × 100 mL) / 1 M = 300 mL totales. \nPaso 2: La alberca ya tenía 100 mL adentro. \nPaso 3: 300 mL - 100 mL = 200 mL a agregar." },
+      { text: "200 mL", isCorrect: true, rationale: "¡Correcto! ✅ \nPaso 1: V₂ = (3 × 100) / 1 = 300 mL totales. \nPaso 2: Como ya tenías 100 mL, solo tuviste que agregar 200 mL de agua extra. ¡Esquivaste la trampa!" },
+      { text: "300 mL", isCorrect: false, rationale: "Caíste en la trampa. ⚠️ \nPaso 1: V₂ = (3 M × 100 mL) / 1 M = 300 mL totales. \nPaso 2: 300mL es el total, la pregunta pide lo AGREGADO. \nPaso 3: 300 - 100 = 200 mL." },
+      { text: "400 mL", isCorrect: false, rationale: "Error. ❌ \nPaso 1: V₂ = (3 M × 100 mL) / 1 M = 300 mL totales. \nPaso 2: La alberca ya tenía 100 mL adentro. \nPaso 3: 300 mL - 100 mL = 200 mL a agregar." }
+    ]
+  }
+];
+
+export default function App() {
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [score, setScore] = useState(0);
+  const [showResult, setShowResult] = useState(false);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [isQuizOver, setIsQuizOver] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+
+  const handleOptionClick = (optionIndex, isCorrect) => {
+    if (showResult) return; 
+    
+    setSelectedOption(optionIndex);
+    setShowResult(true);
+    if (isCorrect) {
+      setScore(score + 1);
+    }
+  };
+
+  const handleNextQuestion = () => {
+    if (currentQuestion < quizData.length - 1) {
+      setCurrentQuestion(currentQuestion + 1);
+      setShowResult(false);
+      setSelectedOption(null);
+      setShowHint(false);
+    } else {
+      setIsQuizOver(true);
+    }
+  };
+
+  const restartQuiz = () => {
+    setCurrentQuestion(0);
+    setScore(0);
+    setShowResult(false);
+    setSelectedOption(null);
+    setIsQuizOver(false);
+    setShowHint(false);
+  };
+
+  if (isQuizOver) {
+    const percentage = Math.round((score / quizData.length) * 100);
+    let message = "";
+    if (percentage === 100) message = "¡Excelente! Estás listísimo para el EXANI-II. 🏆";
+    else if (percentage >= 80) message = "¡Muy bien! Dominas la mayoría de los temas. 🌟";
+    else if (percentage >= 60) message = "Vas por buen camino, pero te sugiero repasar las fórmulas. 📚";
+    else message = "¡No te rindas! Vuelve a revisar la teoría de la Clase 2 e inténtalo de nuevo. 💪";
+
+    return (
+      <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4 font-sans">
+        <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full text-center border-t-8 border-blue-900 overflow-hidden">
+          <div className="text-center font-bold text-xs tracking-widest uppercase opacity-60 mb-6 text-blue-900">IBQ LUIS M. CABRERA • QUÍMICA</div>
+          <Award className="w-20 h-20 text-blue-600 mx-auto mb-4 drop-shadow-md" />
+          <h2 className="text-3xl font-black text-blue-900 mb-2 uppercase tracking-wide">Examen de repaso</h2>
+          <h3 className="text-sm font-bold text-blue-600 mb-6 uppercase">MÓDULO 2: SOLUCIONES Y CONCENTRACIÓN</h3>
+          <p className="text-slate-500 mb-2 font-bold tracking-widest uppercase text-sm">ACIERTOS:</p>
+          <div className="text-6xl font-black text-blue-600 mb-6 drop-shadow-sm">
+            {score} <span className="text-3xl text-slate-300">/ {quizData.length}</span>
+          </div>
+          <p className="text-lg text-slate-700 font-medium mb-8">{message}</p>
+          <button 
+            onClick={restartQuiz}
+            className="w-full py-4 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg hover:shadow-xl hover:-translate-y-1"
+          >
+            <RotateCcw className="w-5 h-5" />
+            Volver a intentar
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const currentQ = quizData[currentQuestion];
+  const progress = ((currentQuestion) / quizData.length) * 100;
+
+  return (
+    <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4 md:p-8 font-sans">
+      <div className="bg-white rounded-[2rem] shadow-2xl shadow-blue-900/10 w-full max-w-2xl overflow-hidden flex flex-col border border-slate-200">
+        
+        {/* Header Institucional basado en tus imágenes */}
+        <div className="bg-[#0f172a] text-white pt-8 pb-6 px-6 md:px-8 relative">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-blue-600 rounded-full blur-3xl opacity-20 -mr-20 -mt-20 pointer-events-none"></div>
+          
+          <div className="relative z-10 flex flex-col items-center mb-6 text-center">
+            <div className="text-blue-400 font-bold text-xs md:text-sm tracking-[0.2em] uppercase mb-3">IBQ LUIS M. CABRERA • QUÍMICA</div>
+            <h1 className="text-2xl md:text-4xl font-black uppercase tracking-wider text-white mb-2">Examen de repaso</h1>
+            <h2 className="text-xs md:text-sm font-bold text-slate-400 uppercase tracking-widest">MÓDULO 2: SOLUCIONES Y CONCENTRACIÓN</h2>
+          </div>
+
+          <div className="relative z-10 flex flex-col sm:flex-row justify-between items-center bg-[#1e293b] border border-slate-700 p-4 rounded-2xl mb-4 shadow-inner gap-4">
+            <span className="font-bold text-slate-300 tracking-wider text-sm md:text-base">
+              PREGUNTA {currentQuestion + 1} DE {quizData.length}
+            </span>
+            <span className="font-black text-blue-400 tracking-wider text-sm md:text-base flex items-center gap-2 bg-[#0f172a] px-4 py-2 rounded-xl border border-slate-700">
+              <CheckCircle className="w-5 h-5 text-emerald-400" />
+              ACIERTOS: {score}
+            </span>
+          </div>
+
+          <div className="relative z-10 w-full bg-slate-800 rounded-full h-2 mt-2 overflow-hidden shadow-inner">
+            <div 
+              className="bg-blue-500 h-2 rounded-full transition-all duration-500 ease-out" 
+              style={{ width: `${progress}%` }}
+            ></div>
+          </div>
+        </div>
+
+        {/* Área de Preguntas */}
+        <div className="p-6 md:p-8 flex-grow bg-white">
+          <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-6 leading-relaxed">
+            {currentQ.question}
+          </h2>
+
+          {!showResult && (
+            <div className="mb-7">
+              <button 
+                onClick={() => setShowHint(!showHint)}
+                className="text-amber-600 hover:text-amber-700 flex items-center gap-1.5 font-bold text-sm bg-amber-50 hover:bg-amber-100 px-4 py-2.5 rounded-xl transition-colors border border-amber-200 shadow-sm"
+              >
+                <Lightbulb className="w-4 h-4" />
+                {showHint ? "Ocultar pista" : "¿Necesitas una pista?"}
+              </button>
+              {showHint && (
+                <div className="mt-3 p-4 bg-amber-50 border border-amber-200 text-amber-900 font-medium text-sm md:text-base rounded-xl animate-in fade-in slide-in-from-top-2 shadow-sm">
+                  {currentQ.hint}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="space-y-3.5">
+            {currentQ.options.map((option, index) => {
+              let buttonStyle = "border-slate-200 text-slate-700 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-900 bg-white shadow-sm";
+              let icon = null;
+
+              if (showResult) {
+                if (option.isCorrect) {
+                  buttonStyle = "border-emerald-500 bg-emerald-50 text-emerald-900 font-bold shadow-md";
+                  icon = <CheckCircle className="w-6 h-6 text-emerald-500 flex-shrink-0 drop-shadow-sm" />;
+                } else if (index === selectedOption) {
+                  buttonStyle = "border-rose-400 bg-rose-50 text-rose-900 shadow-sm";
+                  icon = <XCircle className="w-6 h-6 text-rose-500 flex-shrink-0" />;
+                } else {
+                  buttonStyle = "border-slate-100 bg-slate-50 text-slate-400 opacity-50";
+                }
+              }
+
+              return (
+                <button
+                  key={index}
+                  onClick={() => handleOptionClick(index, option.isCorrect)}
+                  disabled={showResult}
+                  className={`w-full text-left px-5 py-4 border-2 rounded-2xl transition-all duration-200 flex items-center justify-between gap-4 font-medium ${buttonStyle} ${!showResult && 'hover:-translate-y-1 cursor-pointer'}`}
+                >
+                  <span className="text-base md:text-lg">{option.text}</span>
+                  {icon}
+                </button>
+              );
+            })}
+          </div>
+
+          {showResult && (
+            <div className={`mt-6 p-5 rounded-2xl border-2 flex items-start gap-3.5 animate-in fade-in slide-in-from-bottom-4 shadow-sm ${currentQ.options[selectedOption].isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}`}>
+              <AlertCircle className={`w-6 h-6 flex-shrink-0 mt-0.5 ${currentQ.options[selectedOption].isCorrect ? 'text-emerald-600' : 'text-rose-600'}`} />
+              <div className="w-full">
+                <p className="font-bold text-lg mb-2">
+                  {currentQ.options[selectedOption].isCorrect ? "¡Respuesta Correcta!" : "Resolución:"}
+                </p>
+                <div className="text-base leading-relaxed opacity-90 font-medium whitespace-pre-line bg-white/50 p-3 rounded-xl border border-black/5">
+                  {currentQ.options[selectedOption].rationale}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="bg-slate-50 p-5 md:p-6 border-t border-slate-200 flex justify-end">
+          <button
+            onClick={handleNextQuestion}
+            disabled={!showResult}
+            className={`px-8 py-4 rounded-xl font-bold flex items-center gap-2 transition-all text-base tracking-wide ${
+              showResult 
+                ? 'bg-[#0f172a] text-white hover:bg-blue-900 shadow-xl hover:-translate-y-1 cursor-pointer' 
+                : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+            }`}
+          >
+            {currentQuestion === quizData.length - 1 ? 'Terminar Examen' : 'Siguiente Pregunta'}
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+
+      </div>
+    </div>
+  );
+}
